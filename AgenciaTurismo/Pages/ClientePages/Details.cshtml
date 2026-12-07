@@ -1,0 +1,61 @@
+@page
+@model AgenciaTurismo.Pages.ClientePages.DetailsModel
+@using Extensions
+
+@{
+    ViewData["Title"] = "Detalhes";
+}
+
+<h1>Detalhes</h1>
+
+<div>
+    <h4>Cliente</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Nome</dt>
+        <dd class="col-sm-10">@Model.Cliente.Nome</dd>
+        <dt class="col-sm-2">E-mail</dt>
+        <dd class="col-sm-10">@Model.Cliente.Email</dd>
+        <dt class="col-sm-2">Total em reservas</dt>
+        <dd class="col-sm-10">@Model.Cliente.Reservas.Sum(r => r.ValorTotal).ToReal()</dd>
+    </dl>
+</div>
+
+<h4>Reservas</h4>
+@if (Model.Cliente.Reservas.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Pacote</th>
+                <th>Início da viagem</th>
+                <th>Data da reserva</th>
+                <th>Participantes</th>
+                <th>Valor total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Cliente.Reservas.OrderBy(r => r.PacoteTuristico!.DataInicio))
+            {
+                <tr>
+                    <td>
+                        <a asp-page="/PacoteTuristicoDetails" asp-route-id="@item.PacoteTuristicoId">@item.PacoteTuristico?.Titulo</a>
+                    </td>
+                    <td>@item.PacoteTuristico?.DataInicio.ToData()</td>
+                    <td>@item.DataReserva.ToDataHora()</td>
+                    <td>@item.QuantidadeParticipantes</td>
+                    <td>@item.ValorTotal.ToReal()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Nenhuma reserva cadastrada.</p>
+}
+
+<div>
+    <a asp-page="./Edit" asp-route-id="@Model.Cliente.ClienteId">Editar</a> |
+    <a asp-page="./Index">Voltar</a>
+</div>

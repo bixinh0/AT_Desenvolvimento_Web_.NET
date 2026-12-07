@@ -1,0 +1,63 @@
+﻿@page
+@model AgenciaTurismo.Pages.ViewNotesModel
+
+@{
+    ViewData["Title"] = "Anotações";
+}
+
+<h1>Anotações</h1>
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-success">@Model.Mensagem</div>
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row">
+    <div class="col-md-5">
+        <h4>Nova anotação</h4>
+        <form method="post">
+            <div class="form-group mb-3">
+                <label asp-for="Titulo" class="control-label"></label>
+                <input asp-for="Titulo" class="form-control" />
+                <span asp-validation-for="Titulo" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Conteudo" class="control-label"></label>
+                <textarea asp-for="Conteudo" class="form-control" rows="6"></textarea>
+                <span asp-validation-for="Conteudo" class="text-danger"></span>
+            </div>
+            <input type="submit" value="Salvar" class="btn btn-primary" />
+        </form>
+    </div>
+
+    <div class="col-md-7">
+        <h4>Arquivos em wwwroot/files</h4>
+        @if (Model.Arquivos.Any())
+        {
+            <ul class="list-group mb-3">
+                @foreach (var nome in Model.Arquivos)
+                {
+                    <li class="list-group-item @(nome == Model.Arquivo ? "active" : "")">
+                        <a asp-page="/ViewNotes" asp-route-arquivo="@nome" class="@(nome == Model.Arquivo ? "text-white" : "")">@nome</a>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>Nenhuma anotação salva.</p>
+        }
+
+        @if (Model.ConteudoSelecionado is not null)
+        {
+            <h5>@Model.Arquivo</h5>
+            @* O Razor codifica o texto com @ (HTML encode): tags digitadas aparecem como texto e não são executadas *@
+            <pre class="border p-3 bg-light" style="white-space: pre-wrap;">@Model.ConteudoSelecionado</pre>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

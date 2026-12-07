@@ -1,0 +1,84 @@
+﻿@page
+@model AgenciaTurismo.Pages.CreateReservaModel
+@using Extensions
+
+@{
+    ViewData["Title"] = "Nova reserva";
+}
+
+<h1>Nova reserva</h1>
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-success">@Model.Mensagem</div>
+}
+
+<h4>Reserva</h4>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="ReservaInput.ClienteId" class="control-label"></label>
+                <select asp-for="ReservaInput.ClienteId" asp-items="Model.Clientes" class="form-select">
+                    <option value="">Selecione um cliente</option>
+                </select>
+                <span asp-validation-for="ReservaInput.ClienteId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ReservaInput.PacoteTuristicoId" class="control-label"></label>
+                <select asp-for="ReservaInput.PacoteTuristicoId" asp-items="Model.Pacotes" class="form-select">
+                    <option value="">Selecione um pacote</option>
+                </select>
+                <span asp-validation-for="ReservaInput.PacoteTuristicoId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ReservaInput.QuantidadeParticipantes" class="control-label"></label>
+                <input asp-for="ReservaInput.QuantidadeParticipantes" class="form-control" />
+                <span asp-validation-for="ReservaInput.QuantidadeParticipantes" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ReservaInput.ContatoEmergencia" class="control-label"></label>
+                <input asp-for="ReservaInput.ContatoEmergencia" class="form-control" />
+                <span asp-validation-for="ReservaInput.ContatoEmergencia" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Reservar" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<h4 class="mt-4">Reservas cadastradas</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Cliente</th>
+            <th>Pacote</th>
+            <th>Início da viagem</th>
+            <th>Participantes</th>
+            <th>Contato de emergência</th>
+            <th>Valor total</th>
+            <th>Data da reserva</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Reservas)
+        {
+            <tr>
+                <td>@item.Cliente?.Nome</td>
+                <td>@item.PacoteTuristico?.Titulo</td>
+                <td>@item.PacoteTuristico?.DataInicio.ToData()</td>
+                <td>@item.QuantidadeParticipantes</td>
+                <td>@item.ContatoEmergencia</td>
+                <td>@item.ValorTotal.ToReal()</td>
+                <td>@item.DataReserva.ToDataHora()</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

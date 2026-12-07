@@ -1,0 +1,89 @@
+﻿@page
+@model AgenciaTurismo.Pages.CreatePacoteTuristicoModel
+@using Extensions
+
+@{
+    ViewData["Title"] = "Novo pacote";
+}
+
+<h1>Novo pacote turístico</h1>
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-success">@Model.Mensagem</div>
+}
+
+<h4>Pacote turístico</h4>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="PacoteInput.Titulo" class="control-label"></label>
+                <input asp-for="PacoteInput.Titulo" class="form-control" />
+                <span asp-validation-for="PacoteInput.Titulo" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="PacoteInput.DataInicio" class="control-label"></label>
+                <input asp-for="PacoteInput.DataInicio" class="form-control" type="date" />
+                <span asp-validation-for="PacoteInput.DataInicio" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="PacoteInput.QuantidadeDias" class="control-label"></label>
+                <input asp-for="PacoteInput.QuantidadeDias" class="form-control" />
+                <span asp-validation-for="PacoteInput.QuantidadeDias" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="PacoteInput.CapacidadeMaxima" class="control-label"></label>
+                <input asp-for="PacoteInput.CapacidadeMaxima" class="form-control" />
+                <span asp-validation-for="PacoteInput.CapacidadeMaxima" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="PacoteInput.Preco" class="control-label"></label>
+                <input asp-for="PacoteInput.Preco" class="form-control" type="text" placeholder="Ex.: 450,00" />
+                <span asp-validation-for="PacoteInput.Preco" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="PacoteInput.DestinosIds" class="control-label"></label>
+                <select asp-for="PacoteInput.DestinosIds" asp-items="Model.Destinos" class="form-select" multiple size="8"></select>
+                <small class="text-muted">Segure Ctrl para selecionar mais de um destino.</small><br />
+                <span asp-validation-for="PacoteInput.DestinosIds" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Criar" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<h4 class="mt-4">Pacotes cadastrados</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Início</th>
+            <th>Dias</th>
+            <th>Capacidade</th>
+            <th>Diária</th>
+            <th>Destinos</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Pacotes)
+        {
+            <tr>
+                <td>@item.Titulo</td>
+                <td>@item.DataInicio.ToData()</td>
+                <td>@item.QuantidadeDias</td>
+                <td>@item.CapacidadeMaxima</td>
+                <td>@item.Preco.ToReal()</td>
+                <td>@string.Join(", ", item.Destinos.Select(d => d.Nome))</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

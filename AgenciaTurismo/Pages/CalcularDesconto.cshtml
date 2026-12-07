@@ -1,0 +1,38 @@
+﻿@page
+@model AgenciaTurismo.Pages.CalcularDescontoModel
+@using Extensions
+
+@{
+    ViewData["Title"] = "Calcular desconto";
+}
+
+<h1>Calcular desconto</h1>
+<p class="text-muted">Aplica 10% de desconto no preço da diária do pacote turístico usando o <code>CalculateDelegate</code>.</p>
+
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="Preco" class="control-label"></label>
+                <input asp-for="Preco" class="form-control" type="text" placeholder="Ex.: 450,00" />
+                <span asp-validation-for="Preco" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Calcular</button>
+        </form>
+
+        @if (Model.PrecoComDesconto.HasValue)
+        {
+            <div class="alert alert-success mt-3">
+                Preço informado: <strong>@Model.Preco!.Value.ToReal()</strong><br />
+                Desconto (10%): <strong>@((Model.Preco!.Value - Model.PrecoComDesconto.Value).ToReal())</strong><br />
+                Preço com desconto: <strong>@Model.PrecoComDesconto.Value.ToReal()</strong>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

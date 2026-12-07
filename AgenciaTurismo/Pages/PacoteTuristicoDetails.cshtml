@@ -1,0 +1,96 @@
+﻿@page "{id:int}"
+@model AgenciaTurismo.Pages.PacoteTuristicoDetailsModel
+@using Extensions
+@using Services
+
+@{
+    ViewData["Title"] = Model.Pacote.Titulo;
+    int vagas = Model.Pacote.VagasDisponiveis();
+}
+
+<h1>@Model.Pacote.Titulo</h1>
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-success">@Model.Mensagem</div>
+}
+
+<div>
+    @if (!Model.Pacote.DataFutura())
+    {
+        <span class="badge bg-secondary">Encerrado</span>
+    }
+    else if (vagas <= 0)
+    {
+        <span class="badge bg-danger">Esgotado</span>
+    }
+    else
+    {
+        <span class="badge bg-success">Disponível</span>
+    }
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Código</dt>
+        <dd class="col-sm-9">@Model.Pacote.PacoteTuristicoId</dd>
+        <dt class="col-sm-3">Data de início</dt>
+        <dd class="col-sm-9">@Model.Pacote.DataInicio.ToData()</dd>
+        <dt class="col-sm-3">Duração</dt>
+        <dd class="col-sm-9">@Model.Pacote.QuantidadeDias dia(s)</dd>
+        <dt class="col-sm-3">Preço da diária</dt>
+        <dd class="col-sm-9">
+            @Model.Pacote.Preco.ToReal()
+            <span class="text-muted small">(com 10% de desconto: @DescontoService.AplicarDesconto(Model.Pacote.Preco).ToReal())</span>
+        </dd>
+        <dt class="col-sm-3">Capacidade</dt>
+        <dd class="col-sm-9">@Model.Pacote.CapacidadeMaxima participante(s)</dd>
+        <dt class="col-sm-3">Vagas disponíveis</dt>
+        <dd class="col-sm-9">@(vagas < 0 ? 0 : vagas)</dd>
+        <dt class="col-sm-3">Destinos</dt>
+        <dd class="col-sm-9">
+            @foreach (var destino in Model.Pacote.Destinos.OrderBy(d => d.Nome))
+            {
+                <div>@destino.Nome (@destino.PaisDestino?.Nome)</div>
+            }
+        </dd>
+    </dl>
+</div>
+
+<h4>Reservas</h4>
+@if (Model.Pacote.Reservas.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Data da reserva</th>
+                <th>Participantes</th>
+                <th>Contato de emergência</th>
+                <th>Valor total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Pacote.Reservas.OrderBy(r => r.DataReserva))
+            {
+                <tr>
+                    <td>@item.Cliente?.Nome</td>
+                    <td>@item.DataReserva.ToDataHora()</td>
+                    <td>@item.QuantidadeParticipantes</td>
+                    <td>@item.ContatoEmergencia</td>
+                    <td>@item.ValorTotal.ToReal()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Nenhuma reserva para este pacote.</p>
+}
+
+<div>
+    @if (Model.Pacote.DataFutura() && vagas > 0)
+    {
+        <a asp-page="/CreateReserva" asp-route-pacoteId="@Model.Pacote.PacoteTuristicoId" class="btn btn-primary">Reservar este pacote</a>
+    }
+    <a asp-page="/Index" class="btn btn-secondary">Voltar</a>
+</div>

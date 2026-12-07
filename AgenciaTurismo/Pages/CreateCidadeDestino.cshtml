@@ -1,0 +1,69 @@
+﻿@page
+@model AgenciaTurismo.Pages.CreateCidadeDestinoModel
+
+@{
+    ViewData["Title"] = "Nova cidade de destino";
+}
+
+<h1>Nova cidade de destino</h1>
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-success">@Model.Mensagem</div>
+}
+
+<h4>Cidade de destino</h4>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="CidadeInput.Nome" class="control-label"></label>
+                <input asp-for="CidadeInput.Nome" class="form-control" />
+                <span asp-validation-for="CidadeInput.Nome" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="CidadeInput.PaisDestinoId" class="control-label"></label>
+                <select asp-for="CidadeInput.PaisDestinoId" asp-items="Model.Paises" class="form-select">
+                    <option value="">Selecione um país</option>
+                </select>
+                <span asp-validation-for="CidadeInput.PaisDestinoId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="CidadeInput.Descricao" class="control-label"></label>
+                <textarea asp-for="CidadeInput.Descricao" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="CidadeInput.Descricao" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Criar" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+    <div class="col-md-7">
+        <h5>Cidades cadastradas</h5>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Cidade</th>
+                    <th>País</th>
+                    <th>Descrição</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Cidades)
+                {
+                    <tr>
+                        <td>@item.Nome</td>
+                        <td>@item.PaisDestino?.Nome</td>
+                        <td class="small">@item.Descricao</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

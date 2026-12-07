@@ -1,0 +1,62 @@
+﻿@page
+@model IndexModel
+@using Extensions
+
+@{
+    ViewData["Title"] = "Pacotes turísticos";
+}
+
+<h1>Pacotes turísticos</h1>
+
+<p>
+    <a asp-page="/CreatePacoteTuristico">Criar pacote</a> |
+    <a asp-page="/CreateReserva">Nova reserva</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Pacote</th>
+            <th>Destinos</th>
+            <th>Início</th>
+            <th>Dias</th>
+            <th>Diária</th>
+            <th>Vagas</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Pacotes)
+        {
+            int vagas = item.VagasDisponiveis();
+            <tr>
+                <td>@item.Titulo</td>
+                <td>@string.Join(", ", item.Destinos.Select(d => d.Nome))</td>
+                <td>@item.DataInicio.ToData()</td>
+                <td>@item.QuantidadeDias</td>
+                <td>@item.Preco.ToReal()</td>
+                <td>
+                    @if (!item.DataFutura())
+                    {
+                        <span class="badge bg-secondary">Encerrado</span>
+                    }
+                    else if (vagas <= 0)
+                    {
+                        <span class="badge bg-danger">Esgotado</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">@vagas de @item.CapacidadeMaxima</span>
+                    }
+                </td>
+                <td>
+                    <a asp-page="/PacoteTuristicoDetails" asp-route-id="@item.PacoteTuristicoId">Detalhes</a>
+                    @if (item.DataFutura() && vagas > 0)
+                    {
+                        <text> | </text>
+                        <a asp-page="/CreateReserva" asp-route-pacoteId="@item.PacoteTuristicoId">Reservar</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

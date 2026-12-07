@@ -1,0 +1,53 @@
+﻿@page
+@model AgenciaTurismo.Pages.SimularReservaModel
+@using Extensions
+
+@{
+    ViewData["Title"] = "Simular reserva";
+}
+
+<h1>Simular valor da reserva</h1>
+<p class="text-muted">Calcula o valor total com um <code>Func&lt;int, int, decimal&gt;</code>: dias do pacote x participantes x diária.</p>
+
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="PacoteTuristicoId" class="control-label"></label>
+                <select asp-for="PacoteTuristicoId" asp-items="Model.Pacotes" class="form-select">
+                    <option value="">Selecione um pacote</option>
+                </select>
+                <span asp-validation-for="PacoteTuristicoId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="QuantidadeParticipantes" class="control-label"></label>
+                <input asp-for="QuantidadeParticipantes" class="form-control" />
+                <span asp-validation-for="QuantidadeParticipantes" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Calcular</button>
+        </form>
+
+        @if (Model.ValorTotal.HasValue && Model.Pacote is not null)
+        {
+            <div class="alert alert-success mt-3">
+                <strong>@Model.Pacote.Titulo</strong><br />
+                @Model.Pacote.QuantidadeDias dia(s) x @Model.QuantidadeParticipantes participante(s) x @Model.Pacote.Preco.ToReal()<br />
+                Valor total: <strong>@Model.ValorTotal.Value.ToReal()</strong><br />
+                Vagas disponíveis: <strong>@(Model.VagasDisponiveis < 0 ? 0 : Model.VagasDisponiveis)</strong> de @Model.Pacote.CapacidadeMaxima
+            </div>
+            @if (Model.CapacidadeExcedida)
+            {
+                <div class="alert alert-danger">
+                    Capacidade excedida: o pacote não comporta @Model.QuantidadeParticipantes participante(s).
+                    O evento <code>CapacityReached</code> foi disparado (veja o console).
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

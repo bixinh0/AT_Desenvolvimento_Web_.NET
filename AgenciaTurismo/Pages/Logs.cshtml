@@ -1,0 +1,47 @@
+﻿@page
+@model AgenciaTurismo.Pages.LogsModel
+
+@{
+    ViewData["Title"] = "Logs";
+}
+
+<h1>Logs do sistema</h1>
+<p class="text-muted">
+    O <code>Action&lt;string&gt;</code> multicast executa <strong>LogToConsole</strong>,
+    <strong>LogToFile</strong> e <strong>LogToMemory</strong> em uma única chamada.
+</p>
+
+<form method="post" asp-page-handler="Teste" class="mb-4">
+    <button type="submit" class="btn btn-primary">Gerar log de teste</button>
+</form>
+
+<div class="row">
+    <div class="col-md-6">
+        <h4>Em memória</h4>
+        @if (Model.LogsEmMemoria.Any())
+        {
+            <ul class="list-group">
+                @foreach (var log in Model.LogsEmMemoria)
+                {
+                    <li class="list-group-item small">@log</li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>Nenhum log em memória.</p>
+        }
+    </div>
+    <div class="col-md-6">
+        <h4>No arquivo</h4>
+        <p class="small text-muted">@Model.CaminhoArquivo</p>
+        @if (Model.LogsDoArquivo.Any())
+        {
+            <pre class="border p-2 bg-light small">@string.Join(Environment.NewLine, Model.LogsDoArquivo)</pre>
+        }
+        else
+        {
+            <p>Arquivo ainda não criado.</p>
+        }
+    </div>
+</div>
